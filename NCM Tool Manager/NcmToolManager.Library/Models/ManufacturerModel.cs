@@ -11,6 +11,7 @@ namespace NcmToolManager.Library.Models
         public int Id { get; set; }
         public string Name { get; set; }
 
+        public ManufacturerModel() { }
         public ManufacturerModel(string name)
         {
             Name = name;

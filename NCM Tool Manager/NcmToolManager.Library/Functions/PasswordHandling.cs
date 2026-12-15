@@ -20,29 +20,19 @@ namespace NcmToolManager.Library.Functions
         }
         public static bool VerifyUser( string username )
         {
-            try
-            {
-                LoginModel user = SqlServerAccess.ReadLoginFromDb(new LoginModel { UserName = username });
-                return true;
-            }
-            catch
-            {
+            if (string.IsNullOrWhiteSpace(username))
                 return false;
-            }
+
+            return SqlServerAccess.ReadLoginFromDb(new LoginModel { UserName = username }) != null;
         }
         public static bool VerifyPassword( string username, string password )
         {
-            
-            LoginModel user = new LoginModel { UserName = username };
-            LoginModel fullUser;
-            try
-            {
-                fullUser = SqlServerAccess.ReadLoginFromDb(user);
-            }
-            catch
-            {
+            if (string.IsNullOrWhiteSpace(username) || password == null)
                 return false;
-            }
+
+            LoginModel? fullUser = SqlServerAccess.ReadLoginFromDb(new LoginModel { UserName = username });
+            if (fullUser == null)
+                return false;
 
             byte[] salt = Convert.FromBase64String(fullUser.Salt);
             byte[] storedHash = Convert.FromBase64String(fullUser.Password);
