@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NcmToolManager.Library.Models;
 using NcmToolManager.Library.Functions;
 using System;
