@@ -20,29 +20,19 @@ namespace NcmToolManager.Library.Functions
         }
         public static bool VerifyUser( string username )
         {
-            try
-            {
-                LoginModel user = SqlServerAccess.ReadLoginFromDb(new LoginModel { UserName = username });
-                return true;
-            }
-            catch
-            {
+            if (string.IsNullOrWhiteSpace(username))
                 return false;
-            }
+
+            return SqlServerAccess.ReadLoginFromDb(new LoginModel { UserName = username }) != null;
         }
         public static bool VerifyPassword( string username, string password )
         {
-            
-            LoginModel user = new LoginModel { UserName = username };
-            LoginModel fullUser;
-            try
-            {
-                fullUser = SqlServerAccess.ReadLoginFromDb(user);
-            }
-            catch
-            {
+            if (string.IsNullOrWhiteSpace(username) || password == null)
                 return false;
-            }
+
+            LoginModel? fullUser = SqlServerAccess.ReadLoginFromDb(new LoginModel { UserName = username });
+            if (fullUser == null)
+                return false;
 
             byte[] salt = Convert.FromBase64String(fullUser.Salt);
             byte[] storedHash = Convert.FromBase64String(fullUser.Password);
@@ -62,16 +52,14 @@ namespace NcmToolManager.Library.Functions
 
         private static byte[] ComputeHash(string password, byte[] salt)
         {
-            using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, Iterations))
-            {
-                byte[] hash = pbkdf2.GetBytes(HashSize);
+            // SHA1 is kept explicitly so hashes created before the .NET 8 upgrade still verify.
+            byte[] hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA1, HashSize);
 
-                byte[] result = new byte[SaltSize + HashSize];
-                Buffer.BlockCopy(salt, 0, result, 0, SaltSize);
-                Buffer.BlockCopy(hash, 0, result, SaltSize, HashSize);
+            byte[] result = new byte[SaltSize + HashSize];
+            Buffer.BlockCopy(salt, 0, result, 0, SaltSize);
+            Buffer.BlockCopy(hash, 0, result, SaltSize, HashSize);
 
-                return result;
-            }
+            return result;
         }
         private static bool SlowEquals(byte[] storedHash, byte[] inputHash)
         {

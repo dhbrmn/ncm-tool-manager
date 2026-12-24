@@ -10,13 +10,13 @@ namespace NcmToolManager.Library
     {
         public static string InitialSqlCnnString()
         {
-            string cnnString = @"Server=localhost\SQLEXPRESS;Database=master;Trusted_Connection=True;";
+            string cnnString = @"Server=localhost\SQLEXPRESS;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";
             return cnnString;
         }
 
         public static string SqlCnnString()
         {
-            string cnnString = @"Server=localhost\SQLEXPRESS;Database=NcmToolManagerDb;Trusted_Connection=True;";
+            string cnnString = @"Server=localhost\SQLEXPRESS;Database=NcmToolManagerDb;Trusted_Connection=True;TrustServerCertificate=True;";
             return cnnString;
         }
 
